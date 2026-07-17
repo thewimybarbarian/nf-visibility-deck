@@ -1,0 +1,257 @@
+<title>Newcastle Flow — Search Visibility (Deck)</title>
+<style>
+  :root{
+    --paper:#E9E7DE;--card:#F1F0E9;--ink:#1B2A23;--deep:#3C4B40;
+    --sage:#566B47;--sage-soft:#7E9068;--clay:#A0522D;
+    --line:rgba(27,42,35,.14);
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){:root{--paper:#141E19;--card:#1B2721;--ink:#E8EAE1;--deep:#BAC3B4;--sage:#9DB187;--sage-soft:#829567;--clay:#CE8A63;--line:rgba(232,234,225,.14);}}
+  :root[data-theme="light"]{--paper:#E9E7DE;--card:#F1F0E9;--ink:#1B2A23;--deep:#3C4B40;--sage:#566B47;--sage-soft:#7E9068;--clay:#A0522D;--line:rgba(27,42,35,.14);}
+  :root[data-theme="dark"]{--paper:#141E19;--card:#1B2721;--ink:#E8EAE1;--deep:#BAC3B4;--sage:#9DB187;--sage-soft:#829567;--clay:#CE8A63;--line:rgba(232,234,225,.14);}
+
+  *{box-sizing:border-box;margin:0;}
+  html,body{height:100%;}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden;}
+  .deck{position:fixed;inset:0;overflow:hidden;}
+
+  .slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;
+    padding:clamp(28px,7vw,110px);opacity:0;visibility:hidden;transform:translateY(14px);
+    transition:opacity .45s ease,transform .45s ease;}
+  .slide.active{opacity:1;visibility:visible;transform:none;}
+  @media (prefers-reduced-motion:reduce){.slide{transition:none;}}
+
+  .eyebrow{font-family:var(--mono);font-size:clamp(11px,1.3vw,13px);letter-spacing:.24em;
+    text-transform:uppercase;color:var(--sage);display:flex;align-items:center;gap:12px;margin-bottom:clamp(18px,3vw,30px);}
+  .eyebrow::before{content:"";width:30px;height:1px;background:var(--sage);}
+  h1{font-family:var(--serif);font-weight:400;letter-spacing:-.02em;line-height:1.02;
+    font-size:clamp(34px,7vw,82px);text-wrap:balance;max-width:16ch;}
+  h2{font-family:var(--serif);font-weight:400;letter-spacing:-.015em;line-height:1.05;
+    font-size:clamp(30px,5.6vw,64px);text-wrap:balance;max-width:18ch;}
+  em{font-style:italic;color:var(--sage);}
+  .sub{font-size:clamp(17px,2.2vw,25px);color:var(--deep);margin-top:clamp(16px,2.4vw,28px);max-width:40ch;line-height:1.5;}
+  .cap{font-size:clamp(14px,1.7vw,19px);color:var(--deep);margin-top:clamp(20px,3vw,34px);max-width:52ch;line-height:1.55;border-left:2px solid var(--sage);padding-left:16px;}
+
+  .rows{margin-top:clamp(22px,3.2vw,38px);display:grid;gap:clamp(10px,1.4vw,16px);max-width:20ch;}
+  .row{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:16px;}
+  .row .k{font-family:var(--mono);font-size:clamp(11px,1.3vw,13px);letter-spacing:.14em;text-transform:uppercase;color:var(--sage);}
+  .row .v{font-family:var(--serif);font-size:clamp(20px,3vw,34px);color:var(--ink);}
+  .row .v b{font-weight:400;font-style:italic;color:var(--sage);}
+
+  ul.pts{list-style:none;margin:clamp(22px,3.2vw,40px) 0 0;display:grid;gap:clamp(11px,1.5vw,16px);max-width:30ch;}
+  ul.pts li{position:relative;padding-left:26px;font-size:clamp(16px,2vw,23px);color:var(--ink);line-height:1.35;}
+  ul.pts li::before{content:"";position:absolute;left:0;top:.62em;width:9px;height:9px;border-radius:50%;background:var(--sage-soft);}
+  ul.pts li b{font-weight:600;}
+  ul.pts.num{counter-reset:a;}
+  ul.pts.num li::before{content:counter(a);counter-increment:a;background:none;color:var(--sage);font-family:var(--mono);font-size:14px;font-weight:700;top:.15em;width:auto;height:auto;}
+
+  .engines{display:flex;flex-wrap:wrap;gap:clamp(12px,2vw,22px);margin-top:clamp(22px,3.2vw,40px);}
+  .eng{font-family:var(--mono);font-size:clamp(13px,1.6vw,17px);letter-spacing:.05em;color:var(--ink);
+    border:1px solid var(--line);border-radius:999px;padding:10px 18px;}
+  .eng .x{color:var(--clay);font-weight:700;}
+  .live{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:clamp(12px,1.5vw,15px);
+    letter-spacing:.08em;text-transform:uppercase;color:var(--sage);margin-top:clamp(22px,3vw,32px);}
+  .live .dot{width:9px;height:9px;border-radius:50%;background:var(--sage);box-shadow:0 0 0 0 var(--sage);animation:pulse 2.2s infinite;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--sage) 55%,transparent);}70%{box-shadow:0 0 0 12px transparent;}100%{box-shadow:0 0 0 0 transparent;}}
+  @media (prefers-reduced-motion:reduce){.live .dot{animation:none;}}
+
+  /* cover */
+  .lockup{display:flex;align-items:center;gap:16px;margin-bottom:clamp(26px,4vw,44px);}
+  .lockup .mark{width:clamp(48px,6vw,64px);height:clamp(48px,6vw,64px);flex:none;}
+  .wm{display:flex;flex-direction:column;line-height:1;}
+  .wm .n{font-family:var(--serif);font-size:clamp(22px,2.6vw,28px);}
+  .wm .n em{font-style:italic;}
+  .wm .s{font-family:var(--mono);font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--deep);margin-top:6px;}
+  .meta{position:absolute;left:clamp(28px,7vw,110px);bottom:clamp(70px,9vw,110px);font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;color:var(--deep);display:flex;gap:10px;align-items:center;}
+  .meta .d{width:5px;height:5px;border-radius:50%;background:var(--sage);}
+
+  /* chrome */
+  .bar{position:fixed;top:0;left:0;height:3px;background:var(--sage);width:0;transition:width .45s ease;z-index:20;}
+  .nav{position:fixed;left:0;right:0;bottom:clamp(20px,3vw,34px);z-index:30;display:flex;align-items:center;justify-content:center;gap:18px;pointer-events:none;}
+  .nav>*{pointer-events:auto;}
+  .dots{display:flex;gap:9px;}
+  .dot-b{width:8px;height:8px;border-radius:50%;border:0;padding:0;background:var(--line);cursor:pointer;transition:background .3s,transform .3s;}
+  .dot-b.on{background:var(--sage);transform:scale(1.35);}
+  .arrow{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:17px;display:grid;place-items:center;transition:border-color .2s,background .2s;}
+  .arrow:hover{border-color:var(--sage);}
+  .arrow:disabled{opacity:.35;cursor:default;}
+  .count{position:fixed;right:clamp(20px,3vw,34px);top:clamp(18px,3vw,26px);z-index:30;font-family:var(--mono);font-size:13px;color:var(--deep);letter-spacing:.1em;}
+  .hint{position:fixed;left:clamp(28px,7vw,110px);bottom:clamp(20px,3vw,30px);z-index:30;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;color:var(--deep);opacity:.7;}
+  @media (max-width:640px){.hint{display:none;}}
+  button:focus-visible,.dot-b:focus-visible{outline:2px solid var(--sage);outline-offset:3px;}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="ncf-mark" viewBox="0 0 338.64 288.21">
+    <path fill="#9cc082" d="M230.9,218.43c-8.64,4.29-23.37,8.2-33.11,8.96-20.08,1.56-39.98,1.65-60.11-.42-10.14-1.04-19.67-3.68-28.94-7.39-8.94-3.58-15.31-10.37-18.37-19.47-3-8.92-4.64-17.86-5.5-27.37-2.01-22.19-1.71-44.28.86-66.38.85-7.27,2.06-13.95,4.4-20.76,2.91-8.48,8.67-15.03,17.07-18.6,9.8-4.17,20.07-6.95,30.88-8.05,19.89-2.03,39.5-1.91,59.34-.42,10.1.76,24.87,4.72,33.9,8.95,7.88,3.69,13.48,9.77,16.41,18.03,7.18,20.28,7.73,56.95,6.52,78.69-.73,13.13-3.14,25.73-8.01,37.79-3,7.42-8.27,12.93-15.34,16.44Z"/>
+    <path fill="#d9eec6" d="M133.78,154.56c2.78-1.83,5.6-3.13,8.71-4.3v-25.84s8.36,23.18,8.36,23.18c2.87-.74,5.63-1.4,8.55-1.98,5.31-1.08,10.54-1.88,16.04-2.66l-14.16-39.22c-.89-2.46-3-4.06-5.36-4.07l-9.98-.03-21.26.04c-3.2,0-5.79,2.93-5.79,6.53v74.29c0,2.75,1.98,4.98,4.42,4.98h19.11c.17-.48.13-.88-.01-1.36-4.71-2.4-10.01-5.79-13.14-10.51-2.87-4.32-3.68-9.96-.48-14.35,1.38-1.93,3.04-3.37,5.01-4.69Z"/>
+    <path fill="#d9eec6" d="M219.43,142.56c-6.66,2.8-13.29,4.31-20.18,5.72-6.67,1.37-13.64,2.68-20.4,4.15-4.65,1.02-19.75,3.61-19.75,12.01,0,6.01,6.88,11.79,16.12,16.07,8.43,3.9,17.88,5.81,28.4,5.81h13.36c1.36,0,2.46-1.24,2.46-2.76v-40.99Z"/>
+    <path fill="#d9eec6" d="M193.42,103.12v24.45c8.9.54,17.4,1.23,26.02,3.8v-28.25c0-1.91-1.38-3.46-3.07-3.46h-19.87c-1.7,0-3.07,1.55-3.07,3.46Z"/>
+    <path fill="#d9eec6" d="M208.87,136.31c0-2.66-11.16-3.78-15.45-3.88v8.46c2.16-.34,15.45-2.19,15.45-4.58Z"/>
+  </symbol>
+</svg>
+
+<div class="bar" id="bar"></div>
+<div class="count" id="count">01 / 08</div>
+
+<div class="deck" id="deck">
+
+  <!-- 1 cover -->
+  <section class="slide">
+    <div class="lockup">
+      <svg class="mark" role="img" aria-label="Newcastle Flow"><use href="#ncf-mark"/></svg>
+      <div class="wm"><span class="n">Newcastle <em>Flow</em></span><span class="s">Advertising</span></div>
+    </div>
+    <p class="eyebrow">Search Visibility · SEO · AEO · GEO</p>
+    <h1>Getting found the way <em>Akai</em> already is.</h1>
+    <div class="meta"><span>Prepared for Yosuke</span><span class="d"></span><span>July 2026</span></div>
+  </section>
+
+  <!-- 2 shift -->
+  <section class="slide">
+    <p class="eyebrow">01 · The shift</p>
+    <h2>People ask the <em>AI</em> now.</h2>
+    <div class="rows">
+      <div class="row"><span class="k">SEO</span><span class="v">Get <b>ranked</b></span></div>
+      <div class="row"><span class="k">AEO</span><span class="v">Get <b>quoted</b></span></div>
+      <div class="row"><span class="k">GEO</span><span class="v">Get <b>recommended</b></span></div>
+    </div>
+    <p class="cap">The AI names two or three businesses and never shows ten blue links. We need to be one of the names.</p>
+  </section>
+
+  <!-- 3 proof -->
+  <section class="slide">
+    <p class="eyebrow">02 · The proof</p>
+    <h2><em>Akai</em> is our blueprint.</h2>
+    <p class="sub">Ranked <b style="color:var(--ink)">#1 on Perplexity</b> for "best sushi in Oklahoma City" — <em>"the safest single pick."</em></p>
+    <p class="cap">Our own client. So we don't guess what works — reviews, directory listings, and a readable presence put Akai on top.</p>
+  </section>
+
+  <!-- 4 gap -->
+  <section class="slide">
+    <p class="eyebrow">03 · The gap</p>
+    <h2>Newcastle Flow isn't there <em>yet.</em></h2>
+    <p class="sub">"Best agency in Oklahoma City," asked live:</p>
+    <div class="engines">
+      <span class="eng">Perplexity <span class="x">✕</span></span>
+      <span class="eng">ChatGPT <span class="x">✕</span></span>
+      <span class="eng">Google <span class="x">✕</span></span>
+    </div>
+    <p class="cap">Same four fundamentals missing: reviews · directories · a Google profile · a site the AI can read.</p>
+  </section>
+
+  <!-- 5 shipped -->
+  <section class="slide">
+    <p class="eyebrow">04 · Shipped tonight</p>
+    <h2>The site is fixed — and <em>live.</em></h2>
+    <ul class="pts">
+      <li><b>One canonical domain</b> — was three copies competing</li>
+      <li><b>Homepage ranks</b> for "OKC agency," not just our name</li>
+      <li><b>Readable by AI</b> — llms.txt, schema, FAQ</li>
+      <li><b>Clutch profile live</b> — the top directory AI cites</li>
+    </ul>
+    <span class="live"><span class="dot"></span>Deployed &amp; verified · pushed to Bing &amp; ChatGPT</span>
+  </section>
+
+  <!-- 6 whats left -->
+  <section class="slide">
+    <p class="eyebrow">05 · What's left</p>
+    <h2>Free first. <em>Then</em> one $39 tool.</h2>
+    <ul class="pts">
+      <li><b>Reviews</b> — the #1 lever (Coury, Akai, Heim)</li>
+      <li><b>DesignRush + Expertise</b> directories</li>
+      <li><b>Google Business Profile</b> + Wikidata</li>
+      <li><b>BrightLocal $39/mo</b> — only to measure the climb</li>
+    </ul>
+    <p class="cap">Every free lever before we spend a dollar. The one paid tool tracks results — it doesn't buy them.</p>
+  </section>
+
+  <!-- 7 ask -->
+  <section class="slide">
+    <p class="eyebrow">06 · What I need</p>
+    <h2>Three green-lights.</h2>
+    <ul class="pts num">
+      <li>Finish the domain setup — <b>~10 minutes</b> (the site's already live)</li>
+      <li>OK to ask <b>Coury, Akai &amp; Heim</b> for a review</li>
+      <li>Approve <b>$39/mo BrightLocal</b> + claiming our <b>Google Business Profile</b></li>
+    </ul>
+  </section>
+
+  <!-- 8 close -->
+  <section class="slide">
+    <p class="eyebrow">The goal</p>
+    <h1>Ask the AI for the best agency in Oklahoma City — <em>our name comes back.</em></h1>
+    <p class="cap">Proven model. Site already live. Weeks to months to climb — and we measure every step.</p>
+  </section>
+
+</div>
+
+<nav class="nav">
+  <button class="arrow" id="prev" aria-label="Previous slide">‹</button>
+  <div class="dots" id="dots"></div>
+  <button class="arrow" id="next" aria-label="Next slide">›</button>
+</nav>
+<div class="hint">← → to move · F for fullscreen</div>
+
+<script>
+  (function(){
+    var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+    var total = slides.length, cur = 0;
+    var bar = document.getElementById('bar'), count = document.getElementById('count');
+    var dotsWrap = document.getElementById('dots');
+    var prevB = document.getElementById('prev'), nextB = document.getElementById('next');
+
+    slides.forEach(function(_, i){
+      var b = document.createElement('button');
+      b.className = 'dot-b'; b.setAttribute('aria-label', 'Go to slide ' + (i+1));
+      b.addEventListener('click', function(e){ e.stopPropagation(); go(i); });
+      dotsWrap.appendChild(b);
+    });
+    var dots = Array.prototype.slice.call(dotsWrap.children);
+
+    function pad(n){ return (n<10?'0':'') + n; }
+    function render(){
+      slides.forEach(function(s,i){ s.classList.toggle('active', i===cur); });
+      dots.forEach(function(d,i){ d.classList.toggle('on', i===cur); });
+      bar.style.width = ((cur+1)/total*100) + '%';
+      count.textContent = pad(cur+1) + ' / ' + pad(total);
+      prevB.disabled = cur===0; nextB.disabled = cur===total-1;
+    }
+    function go(i){ cur = Math.max(0, Math.min(total-1, i)); render(); }
+    function next(){ go(cur+1); }
+    function prev(){ go(cur-1); }
+
+    prevB.addEventListener('click', function(e){ e.stopPropagation(); prev(); });
+    nextB.addEventListener('click', function(e){ e.stopPropagation(); next(); });
+
+    document.addEventListener('keydown', function(e){
+      if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key==='PageDown'||e.key===' '){ e.preventDefault(); next(); }
+      else if(e.key==='ArrowLeft'||e.key==='ArrowUp'||e.key==='PageUp'){ e.preventDefault(); prev(); }
+      else if(e.key==='Home'){ go(0); }
+      else if(e.key==='End'){ go(total-1); }
+      else if(e.key==='f'||e.key==='F'){ toggleFs(); }
+    });
+
+    document.addEventListener('click', function(e){
+      if(e.target.closest('.nav')) return;
+      if(e.clientX < window.innerWidth*0.32) prev(); else next();
+    });
+
+    // basic swipe
+    var sx=null;
+    document.addEventListener('touchstart', function(e){ sx=e.touches[0].clientX; }, {passive:true});
+    document.addEventListener('touchend', function(e){
+      if(sx===null) return; var dx=e.changedTouches[0].clientX - sx;
+      if(Math.abs(dx)>45){ dx<0 ? next() : prev(); } sx=null;
+    }, {passive:true});
+
+    function toggleFs(){
+      if(!document.fullscreenElement){ (document.documentElement.requestFullscreen||function(){})(); }
+      else if(document.exitFullscreen){ document.exitFullscreen(); }
+    }
+
+    render();
+  })();
+</script>
